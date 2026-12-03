@@ -133,7 +133,7 @@ v1:  GET /resources/collections/{code}   →  v2:  GET /resources/{resource_code
 | `sliLevel` | — | dropped (not in source data) |
 | `licenseInfo` | `license_info` | + `adaptation_notice` — see below |
 | `availableLanguages[].{languageId,languageCode,displayName,resourceItemCount}` | `available_languages[].{id,language,display_name,article_count,localization,download_urls,formats}` | fat form only on `/resources/{rc}`; the `/{language}` route returns a bare code list |
-| — | `content_type` (`Html`/`Json`), `content_order` (`canonical`/`alphabetical`/`monograph`), `version`, `has_audio`, `has_alignments`, `localization`, `download_urls`, `formats` | new |
+| — | `content_type` (`Html`/`Json`), `content_order` (`canonical`/`alphabetical`/`monograph`), `version` (release tag of the content, e.g. `v2026-11-24`), `has_audio`, `has_alignments`, `localization`, `download_urls`, `formats` | new |
 | — (language-scoped `/resources/{rc}/{language}` only) | `download_url`, `release_tag` | new — the whole-language release zip URL(s) and the release tag they came from |
 
 **Release downloads and per-file formats** (new) — a resource's
@@ -336,7 +336,7 @@ v2:  GET /bibles?language=eng&has_audio=true                    → { language, 
 | `hasGreekAlignment` | `has_alignments` | broader — true for any Bible with word alignment (Hebrew OT or Greek NT) |
 | `licenseInfo` | `license_info` | |
 | `hasAudio` / `hasGreekAlignment` / `isLanguageDefault` filters | `has_audio` / `has_alignments` / `is_language_default` query params | booleans, optional; `languageId` filter → `language` (code) |
-| — | `version`, `resource_code` | new |
+| — | `version` (release tag of the content), `resource_code` | new |
 
 ### `GET /bibles/{bibleId}/texts`
 

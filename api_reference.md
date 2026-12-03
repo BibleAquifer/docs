@@ -238,7 +238,7 @@ entry:
 | `aquifer_type` | string | coarser category: `Dictionary`, `Guide`, `StudyNotes`, `Images` or `Videos` |
 | `content_type` | string | `"Html"` or `"Json"` |
 | `content_order` | string \| null | `canonical` / `alphabetical` / `monograph` |
-| `version` | string \| null | |
+| `version` | string \| null | resource version — see below |
 | `language_code` | string | |
 | `has_audio` | bool | |
 | `has_alignments` | bool | true if word-level alignment data exists for the resource: Bible-to-source alignment, or lexical alignment for lexicons |
@@ -246,6 +246,16 @@ entry:
 | `localization` | object \| null | see shape below; `null` if not available |
 | `id` | int | **Bibles only** — stable numeric id |
 | `is_language_default` | bool | **Bibles only** |
+
+**Resource version.** `version` is the tag of the GitHub release the
+resource's content was ingested from, such as `v2026-11-24` or
+`v2026-11-24-0002`; `null` if the content didn't come from a release.
+Treat it as an opaque string: compare for equality, and don't rely on it
+sorting. It names a release rather than fingerprinting content, so served
+content can occasionally change under the same value; use article
+`updated_at` or `/resources/updates` to track changes. The languages of a
+resource normally share a version; a language missing from a newer release
+stays on the earlier one.
 
 `license_info` shape (reused across every endpoint that returns it):
 
@@ -450,7 +460,8 @@ rollup.
 | Field | Type | Notes |
 |---|---|---|
 | `resource_code`, `name`, `display_name`, `abbreviation` | string | |
-| `resource_type`, `aquifer_type`, `content_type`, `content_order`, `version` | string \| null | |
+| `resource_type`, `aquifer_type`, `content_type`, `content_order` | string \| null | |
+| `version` | string \| null | resource version (release tag) of the English edition where present; for another language's, use `/resources/{resource_code}/{language}` |
 | `has_audio`, `has_alignments` | bool | |
 | `license_info` | object | from the English edition where present |
 | `id` | int \| null | Bibles only |
@@ -475,7 +486,7 @@ in `available_languages`.
   "resource_type": "Bible Dictionary",
   "aquifer_type": "Dictionary",
   "content_type": "Html",
-  "version": "1.0",
+  "version": "v2026-11-24",
   "content_order": "alphabetical",
   "has_audio": false,
   "has_alignments": false,
@@ -521,7 +532,7 @@ One language's full resource detail — the natural parent of
 | `article_count` | int | |
 | `localization` | object \| null | full block (percent/band/reference_language/computed_at) — present here, unlike the language-agnostic route |
 | `download_url` | array \| null | the whole-language release archive URL(s) (array since a size-split language, e.g. Arabic, has more than one asset); `null` if no usable release yet |
-| `release_tag` | string \| null | the release tag `download_url` came from |
+| `release_tag` | string \| null | the release tag `download_url` came from; normally the same as `version` |
 | `download_urls` | object \| null | `{kind: [{url, size_bytes}]}`, narrowed by `?format=` if given |
 | `formats` | array\<string\> | downloadable content formats for this resource+language |
 | `by_book` | array | **canonical-order resources only** — the books the edition has content for (each article's own book, from its `index_reference`; passages an article merely cites don't add a book) plus per-book translation stats |
