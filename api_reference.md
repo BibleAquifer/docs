@@ -27,6 +27,7 @@ people, places and other entities in the Bible.
   - **OSIS** — `"Gen.1.1"`; ranges `"Gen.1.1-Gen.1.3"`.
   - **Whole chapters / books** — `"JHN 3"`, `"JHN 3-4"` (chapters 3–4),
     `"GEN"`, `"GEN-EXO"`. Accepted **only** by `/passages/{ref}/articles`,
+    `/passages/{ref}/entities` (one book),
     `/passages/{ref}/resource-counts`, and the single `?ref=` of
     `/bibles/{id}/texts`; every other endpoint (including
     `/passages/{ref}/tokens` and the `?refs=` batch) rejects them with a
@@ -136,6 +137,7 @@ exposes in bulk. Each is cross-referenced under **See also** below:
 | `GET /passages/{ref}/articles` | Every article touching a passage |
 | `GET /passages/{ref}/resource-counts` | Per-language, per-type counts touching a passage |
 | `GET /passages/{ref}/tokens` | Translation-token stream for a passage, optional `?include=alignment` |
+| `GET /passages/{ref}/entities` | ACAI entities mentioned in a passage, verse by verse |
 
 ### Bibles
 | Method & path | Purpose |
@@ -1121,6 +1123,40 @@ token's alignment group.
   passage that falls in one of its unaligned chapters.
 
 **See also:** [How the endpoints relate](#how-the-endpoints-relate) — `GET /tokens/{token_id}` is unrelated despite the name.
+
+### `GET /passages/{ref}/entities`
+
+The ACAI entities mentioned in a passage, verse by verse. Works for any Bible
+and needs no alignment data. `{ref}` may be a verse, range, chapters or a
+whole book, within **one book**.
+
+| Param | Meaning |
+|---|---|
+| `bible_id` | Numeric id or `resource_code`. `{ref}` and the returned verse numbers use this Bible's versification. Without it, English (`eng`) numbering. |
+| `types` | Entity types, repeated or comma-separated: `deity`, `fauna`, `flora`, `group`, `keyterm`, `person`, `place`, `realia`. Default: all. |
+| `language` | Language of `label` (English fallback). Default `eng`. |
+| `page`, `per_page` | Pagination over entities. |
+
+Response: `ref`, `book_code`, `bible_id` (`null` if not given),
+`versification` (`eng`, `org`, `lsg` or `rsc`), `language`, `entities[]`,
+`pagination`. Each entity, ordered by first verse:
+
+- `acai_id`, `entity_type`, `label`. Name variants are reported under their
+  primary entity.
+- `mentions` — how it appears in the passage: `explicit` (named),
+  `pronominal`, `subject` (implied subject). Empty if known only from the
+  entity's reference list.
+- `is_key` — `true` if any of these verses is a key reference for it.
+- `verses[]` — `{chapter, verse, mentions, is_key}`. Verse `0` is a psalm title
+  that the versification numbers separately.
+
+Versification uses the [Copenhagen Alliance mappings](https://github.com/Copenhagen-Alliance/versification-specification)
+(CC BY-SA 4.0), plus a Louis Segond mapping (CC BY-SA). Which scheme each Bible
+follows was determined from its verse counts; a Bible not specifically checked
+is treated as `eng`.
+
+Errors: `400` — bad or multi-book ref, unknown type; `404` — `bible_id` doesn't
+name a Bible, with `did_you_mean` and `available_bibles`.
 
 ---
 
