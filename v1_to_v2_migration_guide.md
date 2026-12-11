@@ -354,7 +354,7 @@ differs and you add `?language=`.
 | `bibleId` / `bibleName` / `bibleAbbreviation` | `id` / `bible_name` / `bible_abbreviation` (plus `bible_id` = `resource_code`) |
 | `bookName` / `bookCode` | `book_name` / `book_code` |
 | `verses[].audioTimestamp` | `verses[].audio_timestamp` (null when a verse has no narration) |
-| `chapters[].audio.{mp3,webm}.{url,size}` | same, snake-cased path |
+| `chapters[].audio.{mp3,webm}.{url,size}` | same, snake-cased path (`webm` is null when there is no WebM file) |
 
 `{bibleId}` accepts the numeric id **or** the `resource_code`. Omitted end
 chapter/verse = rest of the book. You can also pass a v2-native `?ref=`

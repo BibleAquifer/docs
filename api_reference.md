@@ -1245,7 +1245,9 @@ Provide either `ref` or `book_code` (400 if neither).
 ```
 `audio`/`audio_timestamp` keys are present only when
 `should_return_audio_data=true`; `audio_timestamp` is `null` for a verse
-with no narration row.
+with no narration row. A chapter's `audio.webm` is `null` when there is no
+WebM file for it, so check it before reading `webm.url`. `size` is `null`
+when the file size isn't known.
 
 **Batch mode — query params:**
 
